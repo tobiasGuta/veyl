@@ -462,7 +462,7 @@ pub(crate) fn write_settings(path: &Path, contents: &str, mode: u32) -> io::Resu
 
 #[cfg(test)]
 mod tests {
-    use super::Config;
+    use super::{syntax_preset, Config, SYNTAX_PRESETS};
 
     struct TestDirectory(std::path::PathBuf);
 
