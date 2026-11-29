@@ -71,3 +71,5 @@ bash_autosuggestions = false
 ~~~
 
 Changes apply only to new Bash tabs and panes. These options load a separately user-installed ble.sh from the fixed user-local path ~/.local/share/blesh/ble.sh. They do not change the global Bash startup file. Existing ble.sh instances loaded by the user's .bashrc retain their own settings. Other shells are not affected. See the README for setup.
+
+`bash_syntax_colors` is an array of eight `#RRGGBB` strings: commands, builtins, flags, strings, variables, paths, syntax errors, and suggestions. Invalid entries fall back to the Veyl default. Only newly launched Veyl-managed ble.sh sessions receive these values. Existing user-managed sessions are untouched.

@@ -1,6 +1,6 @@
 use super::profiles;
 use super::{appearance_color, apply_terminal_appearance, shortcuts, themes};
-use crate::config::{Config, CursorShape};
+use crate::config::{syntax_preset, Config, CursorShape, SYNTAX_LABELS, SYNTAX_PRESETS};
 use gtk::accessible::Property;
 use gtk::prelude::*;
 use gtk::{glib, pango};
@@ -28,6 +28,7 @@ struct Form {
     confirm_paste: gtk::Switch,
     syntax_highlighting: gtk::Switch,
     autosuggestions: gtk::Switch,
+    syntax_colors: [gtk::ColorDialogButton; 8],
     padding_x: gtk::SpinButton,
     padding_y: gtk::SpinButton,
     preview: vte4::Terminal,
@@ -57,6 +58,7 @@ impl Form {
             confirm_multiline_paste: self.confirm_paste.is_active(),
             bash_syntax_highlighting: self.syntax_highlighting.is_active(),
             bash_autosuggestions: self.autosuggestions.is_active(),
+            bash_syntax_colors: self.syntax_palette(),
             blur: self.blur.is_active(),
             opacity: if self.opacity.value() == self.original.opacity * 100.0 {
                 self.original.opacity
@@ -78,12 +80,36 @@ impl Form {
         }
     }
 
+    fn syntax_palette(&self) -> [String; 8] {
+        self.syntax_colors.each_ref().map(|button| {
+            let color = button.rgba();
+            format!(
+                "#{:02X}{:02X}{:02X}",
+                (color.red() * 255.0).round() as u8,
+                (color.green() * 255.0).round() as u8,
+                (color.blue() * 255.0).round() as u8,
+            )
+        })
+    }
+
+    fn load_syntax_palette(&self, palette: &[String; 8]) {
+        for ((button, color), fallback) in self
+            .syntax_colors
+            .iter()
+            .zip(palette)
+            .zip(SYNTAX_PRESETS[0].1)
+        {
+            button.set_rgba(&appearance_color(color, fallback));
+        }
+    }
+
     fn load(&self, config: &Config) {
         self.confirm_paste
             .set_active(config.confirm_multiline_paste);
         self.syntax_highlighting
             .set_active(config.bash_syntax_highlighting);
         self.autosuggestions.set_active(config.bash_autosuggestions);
+        self.load_syntax_palette(&config.bash_syntax_colors);
         self.load_appearance(config);
         self.select_scheme(&config.color_scheme);
     }
@@ -207,6 +233,7 @@ pub(super) fn build(
         confirm_paste: gtk::Switch::new(),
         syntax_highlighting: gtk::Switch::new(),
         autosuggestions: gtk::Switch::new(),
+        syntax_colors: std::array::from_fn(|_| gtk::ColorDialogButton::new(Some(color_dialog.clone()))),
         font,
         size: gtk::SpinButton::with_range(7.0, 32.0, 1.0),
         foreground: gtk::ColorDialogButton::new(Some(color_dialog.clone())),
@@ -378,6 +405,56 @@ pub(super) fn build(
     );
     help.add_css_class("veyl-hint");
     shell.append(&help);
+    let colors = page(
+        &pages,
+        "syntax-colors",
+        "Syntax colors",
+        Some("Customize Veyl-managed ble.sh colors for new Bash sessions."),
+    );
+    let preset_names = SYNTAX_PRESETS.map(|(name, _)| name);
+    let preset = gtk::DropDown::from_strings(&preset_names);
+    let apply_preset = gtk::Button::with_label("Apply preset");
+    let preset_controls = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    preset_controls.append(&preset);
+    preset_controls.append(&apply_preset);
+    append_row(&colors, "Palette preset", preset_controls.upcast_ref());
+    apply_preset.connect_clicked(glib::clone!(
+        #[weak]
+        form,
+        #[weak]
+        preset,
+        move |_| form.load_syntax_palette(&syntax_preset(preset.selected() as usize))
+    ));
+    for (label, button) in SYNTAX_LABELS.iter().zip(&form.syntax_colors) {
+        append_row(&colors, label, button.upcast_ref());
+    }
+    let syntax_preview = gtk::Label::new(None);
+    syntax_preview.set_xalign(0.0);
+    syntax_preview.set_selectable(true);
+    syntax_preview.set_wrap(true);
+    let preview_frame = gtk::Frame::new(Some("Illustrative preview"));
+    syntax_preview.set_margin_top(12);
+    syntax_preview.set_margin_bottom(12);
+    syntax_preview.set_margin_start(12);
+    syntax_preview.set_margin_end(12);
+    preview_frame.set_child(Some(&syntax_preview));
+    colors.append(&preview_frame);
+    refresh_syntax_preview(&form, &syntax_preview);
+    for button in &form.syntax_colors {
+        button.connect_notify_local(
+            Some("rgba"),
+            glib::clone!(
+                #[weak]
+                form,
+                #[weak]
+                syntax_preview,
+                move |_, _| refresh_syntax_preview(&form, &syntax_preview)
+            ),
+        );
+    }
+    colors.append(&description(
+        "Preview is illustrative. ble.sh distinguishes additional token and warning types. Changes apply after Save in a new Bash pane.",
+    ));
     let shortcuts = page(
         &pages,
         "shortcuts",
@@ -418,6 +495,7 @@ pub(super) fn build(
                 Some("schemes") => form.select_scheme(""),
                 Some("profiles") => profile_editor.default.set_selected(0),
                 Some("prompt") => bash_prompt.set_text(""),
+                Some("syntax-colors") => form.load_syntax_palette(&syntax_preset(0)),
                 Some("shell-integration") => {
                     form.syntax_highlighting.set_active(false);
                     form.autosuggestions.set_active(false);
@@ -494,6 +572,17 @@ pub(super) fn build(
     surface.append(&footer);
 
     Workspace { surface, pages }
+}
+
+fn refresh_syntax_preview(form: &Form, preview: &gtk::Label) {
+    let [cmd, builtin, flag, string, variable, path, error, ghost] = form.syntax_palette();
+    preview.set_markup(&format!(
+        "<tt><span foreground=\"{cmd}\">git</span> log <span foreground=\"{flag}\">--oneline</span>\n\
+         <span foreground=\"{builtin}\">echo</span> <span foreground=\"{string}\">&quot;Hello&quot;</span> <span foreground=\"{variable}\">$HOME</span>\n\
+         <span foreground=\"{builtin}\">cd</span> <span foreground=\"{path}\">/mnt/Development</span>\n\
+         <span foreground=\"{error}\">gittstatus</span>\n\
+         <span foreground=\"{cmd}\">git</span> <span foreground=\"{ghost}\">status --short</span></tt>"
+    ));
 }
 
 fn build_prompt_editor(body: &gtk::Box, original: Option<&str>) -> gtk::TextBuffer {

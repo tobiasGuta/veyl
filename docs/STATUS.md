@@ -2,7 +2,7 @@
 
 ## Optional Bash line editing (development branch)
 
-Implementation candidate: optional syntax highlighting and autosuggestions through a user-installed ble.sh loader. Both settings default off. No change to the normal PTY or automatic installation; the user-owned .bashrc is sourced but not modified. Real ble.sh on Fedora GNOME Wayland, prompt compatibility, interactive completion, and physical keyboard checks: **NOT RUN**. Do not treat the new feature as validated until these checks pass. CI status is recorded on the pull request.
+Implementation candidate: optional syntax highlighting and autosuggestions through a user-installed ble.sh loader. Both settings default off. No change to the normal PTY or automatic installation; the user-owned .bashrc is sourced but not modified. Owner screenshots confirm ble.sh 0.4.0-devel4+1529427 rendered colored commands, variables and paths with the existing PS prompt, and history suggestions appeared. A temporary gray suggestion face removed the white background. Palette editor and persistence, actual acceptance of suggestions, split behavior, clipboard escape regression, and duplicate exit marker suppression in the new build remain **NOT RUN**. Do not treat the new feature as validated until these checks pass. CI status is recorded on the pull request.
 
 ## Rendered appearance and settings-path hardening
 

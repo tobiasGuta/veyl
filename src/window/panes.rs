@@ -147,7 +147,7 @@ impl Pane {
 }
 
 pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
-    let (terminal, launch, cancel, window, prompt, highlighting, suggestions) = {
+    let (terminal, launch, cancel, window, prompt, highlighting, suggestions, colors) = {
         let ui = state.borrow();
         let pane = ui
             .tabs
@@ -163,6 +163,7 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
             ui.config.bash_prompt.clone(),
             ui.config.bash_syntax_highlighting,
             ui.config.bash_autosuggestions,
+            ui.config.bash_syntax_colors.clone(),
         )
     };
     terminal.connect_child_exited(glib::clone!(
@@ -210,6 +211,7 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
     let mut environment = Vec::new();
     let startup;
     let prompt_variable;
+    let colors_variable;
     let prompt = prompt.unwrap_or_default();
     if Path::new(&launch.shell).ends_with("bash")
         && (!prompt.is_empty() || highlighting || suggestions)
@@ -226,6 +228,10 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
                 prompt_variable = format!("VEYL_BASH_PROMPT={prompt}");
                 argv.extend(["--rcfile", &startup]);
                 environment.push(prompt_variable.as_str());
+                let mut colors = colors;
+                crate::config::normalize_syntax_colors(&mut colors);
+                colors_variable = format!("VEYL_BASH_SYNTAX_COLORS={}", colors.join(":"));
+                environment.push(colors_variable.as_str());
                 environment.push(if highlighting {
                     "VEYL_BASH_HIGHLIGHTING=1"
                 } else {

@@ -78,7 +78,8 @@ fn startup_script() -> String {
         r#"__veyl_local_prompt=${{VEYL_BASH_PROMPT-}}
 __veyl_highlighting=${{VEYL_BASH_HIGHLIGHTING-0}}
 __veyl_suggestions=${{VEYL_BASH_SUGGESTIONS-0}}
-unset VEYL_BASH_PROMPT VEYL_BASH_HIGHLIGHTING VEYL_BASH_SUGGESTIONS
+__veyl_syntax_colors=${{VEYL_BASH_SYNTAX_COLORS-}}
+unset VEYL_BASH_PROMPT VEYL_BASH_HIGHLIGHTING VEYL_BASH_SUGGESTIONS VEYL_BASH_SYNTAX_COLORS
 if [[ -f ~/.bashrc && -r ~/.bashrc ]]; then
     source ~/.bashrc
 fi

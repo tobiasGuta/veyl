@@ -117,3 +117,7 @@ The [configuration reference](docs/CONFIGURATION.md) covers TOML examples, profi
 Veyl is an independent Linux project, not affiliated with Microsoft. “Windows Terminal”, “Fluent”, “Acrylic”, and “Mica” refer to external design inspiration and platform features, not Microsoft code or bundled graphics. Do not import Microsoft branding, proprietary assets, or copyrighted screenshots into the app.
 
 Veyl is licensed under the [MIT License](LICENSE).
+
+### Syntax colors
+
+Settings → Syntax colors provides eight RGB color pickers, a sample preview, and five palettes inspired by Veyl, One Dark, Dracula, Nord, and Tokyo Night. Apply a preset, adjust individual colors, then Save. New Veyl-managed Bash sessions receive the colors. User-managed ble.sh is not restyled. The default suggestion is gray foreground with no background. The syntax error color also covers errors other than invalid commands.

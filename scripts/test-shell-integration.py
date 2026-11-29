@@ -11,13 +11,14 @@ FAKE_BLESH = """\
 BLE_VERSION=fixture
 printf 'loaded:%s\\n' "$1"
 bleopt() { printf 'option:%s\\n' "$@"; }
+ble-face() { printf 'face:%s\\n' "$*"; }
 ble-attach() { printf 'attached\\n'; }
 """
 
 
 class ShellIntegrationTests(unittest.TestCase):
     def run_loader(self, highlight, suggestions, *, installed=True,
-                   existing=False, interactive=True):
+                   existing=False, interactive=True, palette='', smart=False):
         with tempfile.TemporaryDirectory(prefix="veyl-shell-test-") as home:
             home = Path(home)
             loader = home / ".local/share/blesh/ble.sh"
@@ -29,6 +30,9 @@ class ShellIntegrationTests(unittest.TestCase):
             script = (
                 '__veyl_highlighting=$2; __veyl_suggestions=$3; '
                 'if [[ $4 == 1 ]]; then BLE_VERSION=existing; fi; '
+                '__veyl_syntax_colors=$5; '
+                'if [[ $6 == 1 ]]; then __veyl_prompt=__veyl_smart_exit; '
+                '__veyl_smart_capture() { :; }; fi; '
                 'source "$1"; '
                 '[[ ! ${__veyl_highlighting+x} && ! ${__veyl_suggestions+x} ]] || exit 9; '
                 'printf "shell-ready\\n"'
@@ -36,7 +40,7 @@ class ShellIntegrationTests(unittest.TestCase):
             result = subprocess.run(
                 ["bash", "--noprofile", "--norc", "-ic" if interactive else "-c",
                  script, "veyl-test", str(LOADER), str(highlight),
-                 str(suggestions), str(int(existing))],
+                 str(suggestions), str(int(existing)), palette, str(int(smart))],
                 env={"PATH": "/usr/bin:/bin", "HOME": str(home),
                      "TERM": "xterm-256color", "HISTFILE": "/dev/null"},
                 capture_output=True, text=True, timeout=10, check=False,
@@ -78,6 +82,22 @@ class ShellIntegrationTests(unittest.TestCase):
         result = self.run_loader(1, 0, installed=False)
         self.assertIn("install ble.sh", result.stderr)
         self.assertNotIn("loaded:", result.stdout)
+
+    def test_palette_and_exit_marker(self):
+        palette = ":".join(["#ABCDEF"] * 8)
+        result = self.run_loader(1, 1, palette=palette, smart=True).stdout
+        self.assertIn("face:-s auto_complete fg=#ABCDEF", result)
+        self.assertIn("face:-s argument_option fg=#ABCDEF", result)
+        self.assertIn("option:exec_errexit_mark=", result)
+        default = self.run_loader(1, 1).stdout
+        self.assertIn("face:-s auto_complete fg=#8A8A8A", default)
+        self.assertNotIn("option:exec_errexit_mark=", default)
+
+    def test_invalid_palette_is_not_applied(self):
+        palette = ":".join(["#ABCDEF"] * 7 + ["bad;command"])
+        result = self.run_loader(1, 1, palette=palette).stdout
+        self.assertNotIn("face:", result)
+        self.assertIn("attached", result)
 
     def test_noninteractive_does_not_load(self):
         self.assertNotIn("loaded:", self.run_loader(1, 1, interactive=False).stdout)

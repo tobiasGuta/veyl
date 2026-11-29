@@ -32,6 +32,72 @@ pub struct ColorScheme {
     pub selection: Option<String>,
 }
 
+pub const SYNTAX_LABELS: [&str; 8] = [
+    "Commands",
+    "Built-in commands",
+    "Options and flags",
+    "Strings",
+    "Variables",
+    "File paths",
+    "Syntax errors",
+    "Autosuggestions",
+];
+
+pub const SYNTAX_PRESETS: [(&str, [&str; 8]); 5] = [
+    (
+        "Veyl Default",
+        [
+            "#98C379", "#FFAB91", "#80CBC4", "#A3D977", "#E5A35C", "#61AFEF", "#E06C75", "#8A8A8A",
+        ],
+    ),
+    (
+        "One Dark",
+        [
+            "#98C379", "#E5C07B", "#56B6C2", "#98C379", "#D19A66", "#61AFEF", "#E06C75", "#828997",
+        ],
+    ),
+    (
+        "Dracula",
+        [
+            "#50FA7B", "#FF79C6", "#8BE9FD", "#F1FA8C", "#BD93F9", "#8BE9FD", "#FF5555", "#8292B0",
+        ],
+    ),
+    (
+        "Nord",
+        [
+            "#A3BE8C", "#88C0D0", "#81A1C1", "#EBCB8B", "#B48EAD", "#8FBCBB", "#BF616A", "#8996AB",
+        ],
+    ),
+    (
+        "Tokyo Night",
+        [
+            "#9ECE6A", "#BB9AF7", "#7DCFFF", "#9ECE6A", "#E0AF68", "#7AA2F7", "#F7768E", "#8089A8",
+        ],
+    ),
+];
+
+pub fn syntax_preset(index: usize) -> [String; 8] {
+    SYNTAX_PRESETS[index.min(SYNTAX_PRESETS.len() - 1)]
+        .1
+        .map(str::to_owned)
+}
+
+fn valid_syntax_color(color: &str) -> bool {
+    color.len() == 7
+        && color.starts_with('#')
+        && color.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit)
+}
+
+pub fn normalize_syntax_colors(colors: &mut [String; 8]) {
+    for (color, default) in colors.iter_mut().zip(SYNTAX_PRESETS[0].1) {
+        if !valid_syntax_color(color) {
+            *color = default.to_owned();
+        } else {
+            color.make_ascii_uppercase();
+        }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -56,6 +122,7 @@ pub struct Config {
     pub bash_prompt: Option<String>,
     pub bash_syntax_highlighting: bool,
     pub bash_autosuggestions: bool,
+    pub bash_syntax_colors: [String; 8],
 }
 
 impl Default for Config {
@@ -88,6 +155,7 @@ impl Default for Config {
             bash_prompt: None,
             bash_syntax_highlighting: false,
             bash_autosuggestions: false,
+            bash_syntax_colors: syntax_preset(0),
         }
     }
 }
@@ -119,6 +187,7 @@ impl Config {
         if self.font_family.trim().is_empty() {
             self.font_family = Self::default().font_family;
         }
+        normalize_syntax_colors(&mut self.bash_syntax_colors);
         // These colors are parsed by GTK. Invalid values fall back at render time.
     }
 
@@ -483,6 +552,26 @@ mod tests {
         assert!(saved.bash_syntax_highlighting);
         assert!(saved.bash_autosuggestions);
         assert_eq!(saved.opacity, 0.8);
+    }
+
+    #[test]
+    fn syntax_colors_are_bounded_and_persisted() {
+        let original = Config::default();
+        let mut draft = original.clone();
+        draft.bash_syntax_colors = syntax_preset(2);
+        draft.bash_syntax_colors[0] = "#abcdef".into();
+        draft.bash_syntax_colors[1] = "$(touch /tmp/invalid)".into();
+        draft.normalize();
+        assert_eq!(draft.bash_syntax_colors[0], "#ABCDEF");
+        assert_eq!(draft.bash_syntax_colors[1], SYNTAX_PRESETS[0].1[1]);
+        let source = "# existing\nfuture_option = true\n";
+        let updated = draft
+            .update_document(&original, source, &Default::default())
+            .unwrap();
+        assert!(updated.contains("# existing"));
+        assert!(updated.contains("future_option = true"));
+        let saved: Config = toml::from_str(&updated).unwrap();
+        assert_eq!(saved.bash_syntax_colors, draft.bash_syntax_colors);
     }
 
     #[test]
