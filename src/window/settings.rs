@@ -233,7 +233,9 @@ pub(super) fn build(
         confirm_paste: gtk::Switch::new(),
         syntax_highlighting: gtk::Switch::new(),
         autosuggestions: gtk::Switch::new(),
-        syntax_colors: std::array::from_fn(|_| gtk::ColorDialogButton::new(Some(color_dialog.clone()))),
+        syntax_colors: std::array::from_fn(|_| {
+            gtk::ColorDialogButton::new(Some(color_dialog.clone()))
+        }),
         font,
         size: gtk::SpinButton::with_range(7.0, 32.0, 1.0),
         foreground: gtk::ColorDialogButton::new(Some(color_dialog.clone())),
