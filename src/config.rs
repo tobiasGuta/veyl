@@ -54,6 +54,8 @@ pub struct Config {
     pub directory_tab_titles: bool,
     pub confirm_multiline_paste: bool,
     pub bash_prompt: Option<String>,
+    pub bash_syntax_highlighting: bool,
+    pub bash_autosuggestions: bool,
 }
 
 impl Default for Config {
@@ -84,6 +86,8 @@ impl Default for Config {
             directory_tab_titles: false,
             confirm_multiline_paste: true,
             bash_prompt: None,
+            bash_syntax_highlighting: false,
+            bash_autosuggestions: false,
         }
     }
 }
@@ -457,6 +461,28 @@ mod tests {
         config.normalize();
         assert!((0.4..=1.0).contains(&config.opacity));
         assert!(config.font_size >= 7);
+    }
+
+    #[test]
+    fn shell_integration_is_opt_in_and_preserves_unrelated_settings() {
+        let source = "# Existing settings\nopacity = 0.8\nfuture_option = true\n";
+        let previous: Config = toml::from_str(source).unwrap();
+        assert!(!previous.bash_syntax_highlighting);
+        assert!(!previous.bash_autosuggestions);
+        let draft = Config {
+            bash_syntax_highlighting: true,
+            bash_autosuggestions: true,
+            ..previous.clone()
+        };
+        let updated = draft
+            .update_document(&previous, source, &Default::default())
+            .unwrap();
+        assert!(updated.contains("# Existing settings"));
+        assert!(updated.contains("future_option = true"));
+        let saved: Config = toml::from_str(&updated).unwrap();
+        assert!(saved.bash_syntax_highlighting);
+        assert!(saved.bash_autosuggestions);
+        assert_eq!(saved.opacity, 0.8);
     }
 
     #[test]

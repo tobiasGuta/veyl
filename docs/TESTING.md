@@ -98,3 +98,7 @@ Update STATUS.md with date, host and commands. Use:
 - NOT RUN — no claimed verification
 
 If an environment is unavailable, leave the status as NOT RUN rather than implying completion.
+
+## Optional Bash line editing
+
+Use a reviewed user-local ble.sh install, a fresh test config and an isolated Bash home. Check missing dependency (clear warning and usable Bash), both switches off, highlighting only, suggestions only, both on, saved settings and Reset/Discard. Test valid and invalid commands, strings, options and paths, Tab completion, history, Ctrl+C, multiline paste, nested splits and ordinary command execution. Check both shell-default and Veyl smart prompts, Bash aliases/completion hooks and existing user-managed ble.sh. Verify no changes to .bashrc. Confirm non-Bash profiles are unaffected. Real ble.sh Wayland validation is required separately from unit tests.

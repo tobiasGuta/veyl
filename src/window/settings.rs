@@ -26,6 +26,8 @@ struct Form {
     progress: gtk::Switch,
     directory_titles: gtk::Switch,
     confirm_paste: gtk::Switch,
+    syntax_highlighting: gtk::Switch,
+    autosuggestions: gtk::Switch,
     padding_x: gtk::SpinButton,
     padding_y: gtk::SpinButton,
     preview: vte4::Terminal,
@@ -53,6 +55,8 @@ impl Form {
             tab_progress: self.progress.is_active(),
             directory_tab_titles: self.directory_titles.is_active(),
             confirm_multiline_paste: self.confirm_paste.is_active(),
+            bash_syntax_highlighting: self.syntax_highlighting.is_active(),
+            bash_autosuggestions: self.autosuggestions.is_active(),
             blur: self.blur.is_active(),
             opacity: if self.opacity.value() == self.original.opacity * 100.0 {
                 self.original.opacity
@@ -77,6 +81,9 @@ impl Form {
     fn load(&self, config: &Config) {
         self.confirm_paste
             .set_active(config.confirm_multiline_paste);
+        self.syntax_highlighting
+            .set_active(config.bash_syntax_highlighting);
+        self.autosuggestions.set_active(config.bash_autosuggestions);
         self.load_appearance(config);
         self.select_scheme(&config.color_scheme);
     }
@@ -198,6 +205,8 @@ pub(super) fn build(
         progress: gtk::Switch::new(),
         directory_titles: gtk::Switch::new(),
         confirm_paste: gtk::Switch::new(),
+        syntax_highlighting: gtk::Switch::new(),
+        autosuggestions: gtk::Switch::new(),
         font,
         size: gtk::SpinButton::with_range(7.0, 32.0, 1.0),
         foreground: gtk::ColorDialogButton::new(Some(color_dialog.clone())),
@@ -352,6 +361,23 @@ pub(super) fn build(
         Some("Customize the Bash prompt for new Veyl tabs and panes. Leave the editor empty to use your shell’s prompt."),
     );
     let bash_prompt = build_prompt_editor(&prompt_page, original.bash_prompt.as_deref());
+    let shell = page(
+        &pages,
+        "shell-integration",
+        "Shell integration",
+        Some("Optional Bash line editing with an installed ble.sh. Changes apply to new panes."),
+    );
+    append_row(
+        &shell,
+        "Syntax highlighting",
+        form.syntax_highlighting.upcast_ref(),
+    );
+    append_row(&shell, "Autosuggestions", form.autosuggestions.upcast_ref());
+    let help = description(
+        "Install ble.sh separately at ~/.local/share/blesh/ble.sh. Veyl never downloads it or edits your .bashrc. Existing ble.sh sessions configured by .bashrc keep their own settings.",
+    );
+    help.add_css_class("veyl-hint");
+    shell.append(&help);
     let shortcuts = page(
         &pages,
         "shortcuts",
@@ -392,6 +418,10 @@ pub(super) fn build(
                 Some("schemes") => form.select_scheme(""),
                 Some("profiles") => profile_editor.default.set_selected(0),
                 Some("prompt") => bash_prompt.set_text(""),
+                Some("shell-integration") => {
+                    form.syntax_highlighting.set_active(false);
+                    form.autosuggestions.set_active(false);
+                }
                 Some("interaction") => form
                     .confirm_paste
                     .set_active(Config::default().confirm_multiline_paste),

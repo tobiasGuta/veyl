@@ -78,6 +78,7 @@ Choose **Settings…** from the arrow beside **+** to open the Settings tab.
 - **Color schemes** shows ANSI swatches for built-in and valid custom palettes. The selected scheme applies to terminals that inherit the default. Profiles can override it in TOML.
 - **Profiles** creates, duplicates, renames, and edits launch profiles. Set the shell executable, starting directory, tab label, and color scheme, and choose which profile the **+** button opens.
 - **Shell prompt** provides presets and a multiline Bash prompt editor.
+- **Shell integration** optionally enables Bash syntax highlighting and autosuggestions through a separately installed [ble.sh](https://github.com/akinomyoga/ble.sh).
 - **Keyboard shortcuts** edits the bindings for supported terminal actions.
 - **Interaction** controls the multiline clipboard preview. Veyl asks before pasting text that contains a line break by default when using its Paste action.
 
@@ -94,6 +95,14 @@ Under **Settings → Shell prompt**, start with a preset or enter your own Bash 
 Expand **Smart Bash prompt**, choose the segments you want, and select **Insert smart prompt** to put the colored prompt in the editable text field. It can show the full path, Git branch and status, Python virtual environment, exit status, command duration, SSH host, and a root marker. Timing requires Bash 5.3 or newer. Veyl loads the helper with the prompt for new Bash sessions.
 
 **Apply to .bashrc…** writes the current editor text to a marked block after confirmation, independently of **Save**. It affects new Bash sessions that read your `.bashrc`, including those in other terminal apps. Use **Remove Veyl prompt from .bashrc…** to remove only that block.
+
+### Optional Bash line editing
+
+Install a reviewed release of [ble.sh](https://github.com/akinomyoga/ble.sh) using its upstream installation instructions, with its loader at `~/.local/share/blesh/ble.sh`. Veyl does not download or install it. You do not need to add the loader to your .bashrc for Veyl-managed integration.
+
+Under Settings → Shell integration, enable Syntax highlighting and optionally Autosuggestions, then Save and open a new Bash tab or pane. Turn both switches off to stop Veyl from loading ble.sh in future panes. If your own .bashrc already loads ble.sh, Veyl does not reconfigure that instance. ble.sh provides its own line editing, completion, and color faces; per-token color controls are not part of this change.
+
+See [testing notes](docs/TESTING.md#optional-bash-line-editing) for the manual verification checklist.
 
 ## Configuration
 

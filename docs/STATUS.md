@@ -1,5 +1,9 @@
 # Verification status
 
+## Optional Bash line editing (development branch)
+
+Implementation candidate: optional syntax highlighting and autosuggestions through a user-installed ble.sh loader. Both settings default off. No change to the normal PTY or automatic installation; the user-owned .bashrc is sourced but not modified. Real ble.sh on Fedora GNOME Wayland, prompt compatibility, interactive completion, and physical keyboard checks: **NOT RUN**. Do not treat the new feature as validated until these checks pass. CI status is recorded on the pull request.
+
 ## Rendered appearance and settings-path hardening
 
 Fedora 45, GNOME Shell and Mutter 51.1, GTK 4.24.1, VTE 0.84.1. An isolated 1920×1080 GNOME Wayland compositor ran with Blur My Shell absent. Tab overflow, split pane geometry, and Settings appearance tests passed at 100%, 125%, and 150%. Wayland traces confirmed the requested fractional scale and a native blur region on each run.
