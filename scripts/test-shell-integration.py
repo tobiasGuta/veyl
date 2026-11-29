@@ -18,7 +18,7 @@ ble-attach() { printf 'attached\\n'; }
 
 class ShellIntegrationTests(unittest.TestCase):
     def run_loader(self, highlight, suggestions, *, installed=True,
-                   existing=False, interactive=True, palette='', smart=False):
+                   existing=False, interactive=True, palette='', smart=False, hide_exit=False):
         with tempfile.TemporaryDirectory(prefix="veyl-shell-test-") as home:
             home = Path(home)
             loader = home / ".local/share/blesh/ble.sh"
@@ -30,7 +30,7 @@ class ShellIntegrationTests(unittest.TestCase):
             script = (
                 '__veyl_highlighting=$2; __veyl_suggestions=$3; '
                 'if [[ $4 == 1 ]]; then BLE_VERSION=existing; fi; '
-                '__veyl_syntax_colors=$5; '
+                '__veyl_syntax_colors=$5; __veyl_hide_exit_status=$7; '
                 'if [[ $6 == 1 ]]; then __veyl_prompt=__veyl_smart_exit; '
                 '__veyl_smart_capture() { :; }; fi; '
                 'source "$1"; '
@@ -40,7 +40,8 @@ class ShellIntegrationTests(unittest.TestCase):
             result = subprocess.run(
                 ["bash", "--noprofile", "--norc", "-ic" if interactive else "-c",
                  script, "veyl-test", str(LOADER), str(highlight),
-                 str(suggestions), str(int(existing)), palette, str(int(smart))],
+                 str(suggestions), str(int(existing)), palette, str(int(smart)),
+                 str(int(hide_exit))],
                 env={"PATH": "/usr/bin:/bin", "HOME": str(home),
                      "TERM": "xterm-256color", "HISTFILE": "/dev/null"},
                 capture_output=True, text=True, timeout=10, check=False,
@@ -92,6 +93,14 @@ class ShellIntegrationTests(unittest.TestCase):
         default = self.run_loader(1, 1).stdout
         self.assertIn("face:-s auto_complete fg=#8A8A8A", default)
         self.assertNotIn("option:exec_errexit_mark=", default)
+
+    def test_explicit_exit_marker_preference(self):
+        result = self.run_loader(1, 1, hide_exit=True).stdout
+        self.assertIn("option:exec_errexit_mark=", result)
+        existing = self.run_loader(1, 1, hide_exit=True, existing=True).stdout
+        self.assertNotIn("option:exec_errexit_mark=", existing)
+        disabled = self.run_loader(0, 0, hide_exit=True).stdout
+        self.assertNotIn("loaded:", disabled)
 
     def test_invalid_palette_is_not_applied(self):
         palette = ":".join(["#ABCDEF"] * 7 + ["bad;command"])

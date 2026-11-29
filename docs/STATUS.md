@@ -127,3 +127,5 @@ The GNOME capability check is sufficient for the tested Mutter 51.1 setup. Its p
 VTE 0.84.1 crashed during validation when explicitly unsetting a live PTY through the nullable setter. Veyl uses terminal widget disposal for normal teardown. Detached jobs and commands that ignore hangup can outlive their tab.
 
 The [bootstrap Fedora 45 CI run](https://github.com/tobiasGuta/veyl/actions/runs/43757202645) covered three configuration tests and a debug build. [GitHub issue #1](https://github.com/tobiasGuta/veyl/issues/1) tracks the remaining v0.1 release gates.
+
+Owner local validation at f516b43: formatting, 13 Rust tests (19 GUI tests ignored), Clippy and debug build passed; prior nine synthetic Bash tests passed. Owner screenshot showed duplicate exit notices with an external prompt (Veyl smart capture function absent). Explicit opt-in suppression added afterward; new switch requires desktop retest. Clipboard and real palette persistence remain outstanding.

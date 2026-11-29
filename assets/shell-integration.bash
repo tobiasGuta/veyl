@@ -50,8 +50,9 @@ if [[ $- == *i* && ( $__veyl_highlighting == 1 || $__veyl_suggestions == 1 ) && 
                     __veyl_apply_syntax_colors
                     unset -f __veyl_apply_syntax_colors
                 fi
-                if [[ ${__veyl_prompt-} == *'__veyl_smart_exit'* ]] &&
-                    declare -F __veyl_smart_capture >/dev/null; then
+                if [[ ${__veyl_hide_exit_status-0} == 1 ]] ||
+                    { [[ ${__veyl_prompt-} == *'__veyl_smart_exit'* ]] &&
+                        declare -F __veyl_smart_capture >/dev/null; }; then
                     bleopt exec_errexit_mark=
                 fi
                 ble-attach
@@ -63,4 +64,4 @@ if [[ $- == *i* && ( $__veyl_highlighting == 1 || $__veyl_suggestions == 1 ) && 
         printf '%s\n' 'Veyl: install ble.sh at ~/.local/share/blesh/ble.sh to enable shell integration.' >&2
     fi
 fi
-unset __veyl_highlighting __veyl_suggestions __veyl_syntax_colors
+unset __veyl_highlighting __veyl_suggestions __veyl_syntax_colors __veyl_hide_exit_status

@@ -147,7 +147,7 @@ impl Pane {
 }
 
 pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
-    let (terminal, launch, cancel, window, prompt, highlighting, suggestions, colors) = {
+    let (terminal, launch, cancel, window, prompt, highlighting, suggestions, colors, hide_exit) = {
         let ui = state.borrow();
         let pane = ui
             .tabs
@@ -164,6 +164,7 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
             ui.config.bash_syntax_highlighting,
             ui.config.bash_autosuggestions,
             ui.config.bash_syntax_colors.clone(),
+            ui.config.bash_hide_exit_status,
         )
     };
     terminal.connect_child_exited(glib::clone!(
@@ -241,6 +242,11 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
                     "VEYL_BASH_SUGGESTIONS=1"
                 } else {
                     "VEYL_BASH_SUGGESTIONS=0"
+                });
+                environment.push(if hide_exit {
+                    "VEYL_BASH_HIDE_EXIT_STATUS=1"
+                } else {
+                    "VEYL_BASH_HIDE_EXIT_STATUS=0"
                 });
             }
             Err(err) => {

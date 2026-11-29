@@ -28,6 +28,7 @@ struct Form {
     confirm_paste: gtk::Switch,
     syntax_highlighting: gtk::Switch,
     autosuggestions: gtk::Switch,
+    hide_exit_status: gtk::Switch,
     syntax_colors: [gtk::ColorDialogButton; 8],
     padding_x: gtk::SpinButton,
     padding_y: gtk::SpinButton,
@@ -58,6 +59,7 @@ impl Form {
             confirm_multiline_paste: self.confirm_paste.is_active(),
             bash_syntax_highlighting: self.syntax_highlighting.is_active(),
             bash_autosuggestions: self.autosuggestions.is_active(),
+            bash_hide_exit_status: self.hide_exit_status.is_active(),
             bash_syntax_colors: self.syntax_palette(),
             blur: self.blur.is_active(),
             opacity: if self.opacity.value() == self.original.opacity * 100.0 {
@@ -109,6 +111,7 @@ impl Form {
         self.syntax_highlighting
             .set_active(config.bash_syntax_highlighting);
         self.autosuggestions.set_active(config.bash_autosuggestions);
+        self.hide_exit_status.set_active(config.bash_hide_exit_status);
         self.load_syntax_palette(&config.bash_syntax_colors);
         self.load_appearance(config);
         self.select_scheme(&config.color_scheme);
@@ -233,6 +236,7 @@ pub(super) fn build(
         confirm_paste: gtk::Switch::new(),
         syntax_highlighting: gtk::Switch::new(),
         autosuggestions: gtk::Switch::new(),
+        hide_exit_status: gtk::Switch::new(),
         syntax_colors: std::array::from_fn(|_| {
             gtk::ColorDialogButton::new(Some(color_dialog.clone()))
         }),
@@ -402,6 +406,14 @@ pub(super) fn build(
         form.syntax_highlighting.upcast_ref(),
     );
     append_row(&shell, "Autosuggestions", form.autosuggestions.upcast_ref());
+    append_row(
+        &shell,
+        "Hide ble.sh exit-status messages",
+        form.hide_exit_status.upcast_ref(),
+    );
+    shell.append(&description(
+        "Enable this if your own Bash prompt already reports failed commands.",
+    ));
     let help = description(
         "Install ble.sh separately at ~/.local/share/blesh/ble.sh. Veyl never downloads it or edits your .bashrc. Existing ble.sh sessions configured by .bashrc keep their own settings.",
     );
@@ -501,6 +513,7 @@ pub(super) fn build(
                 Some("shell-integration") => {
                     form.syntax_highlighting.set_active(false);
                     form.autosuggestions.set_active(false);
+                    form.hide_exit_status.set_active(false);
                 }
                 Some("interaction") => form
                     .confirm_paste

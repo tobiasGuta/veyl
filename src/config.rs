@@ -122,6 +122,7 @@ pub struct Config {
     pub bash_prompt: Option<String>,
     pub bash_syntax_highlighting: bool,
     pub bash_autosuggestions: bool,
+    pub bash_hide_exit_status: bool,
     pub bash_syntax_colors: [String; 8],
 }
 
@@ -155,6 +156,7 @@ impl Default for Config {
             bash_prompt: None,
             bash_syntax_highlighting: false,
             bash_autosuggestions: false,
+            bash_hide_exit_status: false,
             bash_syntax_colors: syntax_preset(0),
         }
     }
@@ -538,9 +540,11 @@ mod tests {
         let previous: Config = toml::from_str(source).unwrap();
         assert!(!previous.bash_syntax_highlighting);
         assert!(!previous.bash_autosuggestions);
+        assert!(!previous.bash_hide_exit_status);
         let draft = Config {
             bash_syntax_highlighting: true,
             bash_autosuggestions: true,
+            bash_hide_exit_status: true,
             ..previous.clone()
         };
         let updated = draft
@@ -551,6 +555,7 @@ mod tests {
         let saved: Config = toml::from_str(&updated).unwrap();
         assert!(saved.bash_syntax_highlighting);
         assert!(saved.bash_autosuggestions);
+        assert!(saved.bash_hide_exit_status);
         assert_eq!(saved.opacity, 0.8);
     }
 
