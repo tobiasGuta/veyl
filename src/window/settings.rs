@@ -111,7 +111,8 @@ impl Form {
         self.syntax_highlighting
             .set_active(config.bash_syntax_highlighting);
         self.autosuggestions.set_active(config.bash_autosuggestions);
-        self.hide_exit_status.set_active(config.bash_hide_exit_status);
+        self.hide_exit_status
+            .set_active(config.bash_hide_exit_status);
         self.load_syntax_palette(&config.bash_syntax_colors);
         self.load_appearance(config);
         self.select_scheme(&config.color_scheme);
