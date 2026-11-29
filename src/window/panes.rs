@@ -239,9 +239,8 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
             }
             Err(err) => {
                 let detail = err.to_string().replace(char::is_control, " ");
-                terminal.feed(
-                    format!("Veyl could not load Bash integration. {detail}\r\n").as_bytes(),
-                );
+                terminal
+                    .feed(format!("Veyl could not load Bash integration. {detail}\r\n").as_bytes());
             }
         }
     }
