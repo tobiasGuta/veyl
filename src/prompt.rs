@@ -188,6 +188,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn generated_startup_script_has_valid_bash_syntax() {
+        let script = startup_script();
+        assert!(std::process::Command::new("bash")
+            .args(["-n", "-c", &script])
+            .status()
+            .unwrap()
+            .success());
+    }
+
+    #[test]
     fn bashrc_updates_only_the_managed_block() {
         for original in ["", "# user settings", "# user settings\n"] {
             let prompt = r"\u:\w \' $ ";
