@@ -8,17 +8,17 @@ Review baseline: PR #26, commit `05e70a336b2235aa38a1117ce7976810c81a97db`. Fedo
 | --- | --- |
 | Automated validation | PASS: [Fedora 45 CI run 46224653240](https://github.com/tobiasGuta/veyl/actions/runs/46224653240) completed; 10 synthetic Bash fixture tests, 14 Rust tests, formatting, Clippy and debug build passed. 19 graphical tests were ignored. |
 | Syntax highlighting and prompt | PASS (desktop smoke): owner screenshots show colored commands, options, strings, variables and paths with the existing PS prompt. |
-| Autosuggestion display | PASS (desktop smoke): suggestion appeared; temporary gray foreground style verified visually. Acceptance via keyboard and persistence of every face remain NOT RUN. |
+| Autosuggestion display | PASS (desktop smoke): suggestion appeared; temporary gray foreground style verified visually. Keyboard acceptance PASS (owner report, Nov 28); persistence of every individual face not separately tested. |
 | Syntax color editor and preset colors | PASS (desktop smoke): owner screenshots show the settings page and changing runtime colors in fresh tabs. |
-| Preset name restoration | PASS (owner report): after fixing selection derived from RGB values, owner confirmed the original persistence issue was resolved. Exact Custom/Reset/Discard sequences were not separately evidenced. |
+| Preset name restoration | PASS (owner report): after fixing selection derived from RGB values, owner confirmed the original persistence issue was resolved. Reset and Discard PASS (owner report, Nov 28); exact per-color Custom sequences not separately evidenced. |
 | Duplicate exit message | PASS (desktop smoke): explicit suppression enabled; `false` produced only the external prompt's `[exit:1]` marker. |
-| Single-line clipboard insertion | PASS (visual only): owner screenshots show the complete harmless printf command without literal bracketed-paste markers. Execution and repeat/multiline behavior remain NOT RUN. |
-| Split panes | PASS (visual only): screenshot at the final code revision shows highlighted input in two panes with the same palette and prompt. Independent execution and accepting suggestions in both panes remain NOT RUN. |
+| Single-line clipboard insertion | PASS (visual only): owner screenshots show the complete harmless printf command without literal bracketed-paste markers. Repeated paste and multiline confirmation, cancellation and execution PASS (owner report, Nov 28). |
+| Split panes | PASS (visual only): screenshot at the final code revision shows highlighted input in two panes with the same palette and prompt. Independent execution and suggestion acceptance PASS (owner report, Nov 28). |
 | Code and security review | PARTIAL: reviewed the full PR diff, settings data flow, fixed local loader path, color validation, startup environment and unchanged VTE paste path. No merge-blocking injection flaw identified in the changed code; this is not an independent audit or a review of upstream ble.sh. |
 
 The feature is opt-in, does not install dependencies or edit .bashrc as part of shell integration, and does not modify the PTY/paste engine. The third-party loader is executable user-trusted code, not a sandbox. CI uses a synthetic loader, not actual ble.sh. Actual feature-off and suggestions-only behavior, user-managed ble.sh, non-Bash profiles, and all combinations on a real desktop are not fully qualified.
 
-A prior desktop test showed a literal bracketed-paste marker; it was not reproduced in the later single-line screenshots. Repeat and multiline tests remain release gates. Isolated D-Bus test sessions emitted portal/accessibility warnings; these are not evidence of a normal-session regression, but normal-session behavior is not fully verified. Keep PR #26 unmerged pending final interaction tests.
+A prior desktop test showed a literal bracketed-paste marker; it was not reproduced in subsequent single-line screenshots or in the owner-reported final repeat/multiline acceptance. Isolated D-Bus test sessions emitted portal/accessibility warnings; these are not evidence of a normal-session regression, but normal-session behavior is not fully verified. On Nov 28 the owner confirmed all five final interaction checks passed. The documentation-only revision f604071 also passed [Fedora CI run 46225162681](https://github.com/tobiasGuta/veyl/actions/runs/46225162681). PR #26 can proceed to merge after CI on the final documentation revision and review of the remaining limitations.
 
 ## Rendered appearance and settings-path hardening
 
