@@ -11,6 +11,7 @@ fi
 "#;
 
 const SMART: &str = include_str!("../assets/smart-prompt.bash");
+const SHELL_INTEGRATION: &str = include_str!("../assets/shell-integration.bash");
 
 pub const SMART_SEGMENTS: [(&str, &str); 7] = [
     ("Full path", r" \[\e[94m\]${PWD}\[\e[0m\]"),
@@ -67,22 +68,34 @@ pub fn startup_file() -> io::Result<PathBuf> {
     let path = crate::config::Config::path()
         .ok_or_else(|| io::Error::other("no user config directory"))?
         .with_file_name("bash-prompt-init.bash");
-    let script = format!(
-        r#"__veyl_local_prompt=$VEYL_BASH_PROMPT
-unset VEYL_BASH_PROMPT
+    let script = startup_script();
+    crate::config::write_settings(&path, &script, 0o600)?;
+    Ok(path)
+}
+
+fn startup_script() -> String {
+    format!(
+        r#"__veyl_local_prompt=${{VEYL_BASH_PROMPT-}}
+__veyl_highlighting=${{VEYL_BASH_HIGHLIGHTING-0}}
+__veyl_suggestions=${{VEYL_BASH_SUGGESTIONS-0}}
+__veyl_hide_exit_status=${{VEYL_BASH_HIDE_EXIT_STATUS-0}}
+__veyl_syntax_colors=${{VEYL_BASH_SYNTAX_COLORS-}}
+unset VEYL_BASH_PROMPT VEYL_BASH_HIGHLIGHTING VEYL_BASH_SUGGESTIONS VEYL_BASH_SYNTAX_COLORS VEYL_BASH_HIDE_EXIT_STATUS
 if [[ -f ~/.bashrc && -r ~/.bashrc ]]; then
     source ~/.bashrc
 fi
-__veyl_prompt=$__veyl_local_prompt
-unset __veyl_local_prompt
-if [[ $__veyl_prompt == *'__veyl_smart_'* ]]; then
+if [[ -n $__veyl_local_prompt ]]; then
+    __veyl_prompt=$__veyl_local_prompt
+    if [[ $__veyl_prompt == *'__veyl_smart_'* ]]; then
 {SMART}
-    __veyl_smart_install
+        __veyl_smart_install
+    fi
+{HOOK}
 fi
-{HOOK}"#
-    );
-    crate::config::write_settings(&path, &script, 0o600)?;
-    Ok(path)
+unset __veyl_local_prompt
+{SHELL_INTEGRATION}
+"#
+    )
 }
 
 pub fn bashrc() -> io::Result<PathBuf> {
@@ -175,6 +188,16 @@ pub fn validate(prompt: &str) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn generated_startup_script_has_valid_bash_syntax() {
+        let script = startup_script();
+        assert!(std::process::Command::new("bash")
+            .args(["-n", "-c", &script])
+            .status()
+            .unwrap()
+            .success());
+    }
 
     #[test]
     fn bashrc_updates_only_the_managed_block() {

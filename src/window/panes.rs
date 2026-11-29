@@ -147,7 +147,7 @@ impl Pane {
 }
 
 pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
-    let (terminal, launch, cancel, window, prompt) = {
+    let (terminal, launch, cancel, window, prompt, highlighting, suggestions, colors, hide_exit) = {
         let ui = state.borrow();
         let pane = ui
             .tabs
@@ -161,6 +161,10 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
             pane.spawn.clone(),
             ui.window.upgrade(),
             ui.config.bash_prompt.clone(),
+            ui.config.bash_syntax_highlighting,
+            ui.config.bash_autosuggestions,
+            ui.config.bash_syntax_colors.clone(),
+            ui.config.bash_hide_exit_status,
         )
     };
     terminal.connect_child_exited(glib::clone!(
@@ -208,8 +212,10 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
     let mut environment = Vec::new();
     let startup;
     let prompt_variable;
-    if let Some(prompt) =
-        prompt.filter(|value| !value.is_empty() && Path::new(&launch.shell).ends_with("bash"))
+    let colors_variable;
+    let prompt = prompt.unwrap_or_default();
+    if Path::new(&launch.shell).ends_with("bash")
+        && (!prompt.is_empty() || highlighting || suggestions)
     {
         let prepared = crate::prompt::validate(&prompt).and_then(|()| {
             crate::prompt::startup_file()?
@@ -223,12 +229,30 @@ pub(super) fn spawn(state: &Rc<RefCell<State>>, tab_id: u64, pane_id: u64) {
                 prompt_variable = format!("VEYL_BASH_PROMPT={prompt}");
                 argv.extend(["--rcfile", &startup]);
                 environment.push(prompt_variable.as_str());
+                let mut colors = colors;
+                crate::config::normalize_syntax_colors(&mut colors);
+                colors_variable = format!("VEYL_BASH_SYNTAX_COLORS={}", colors.join(":"));
+                environment.push(colors_variable.as_str());
+                environment.push(if highlighting {
+                    "VEYL_BASH_HIGHLIGHTING=1"
+                } else {
+                    "VEYL_BASH_HIGHLIGHTING=0"
+                });
+                environment.push(if suggestions {
+                    "VEYL_BASH_SUGGESTIONS=1"
+                } else {
+                    "VEYL_BASH_SUGGESTIONS=0"
+                });
+                environment.push(if hide_exit {
+                    "VEYL_BASH_HIDE_EXIT_STATUS=1"
+                } else {
+                    "VEYL_BASH_HIDE_EXIT_STATUS=0"
+                });
             }
             Err(err) => {
                 let detail = err.to_string().replace(char::is_control, " ");
-                terminal.feed(
-                    format!("Veyl could not load the custom Bash prompt. {detail}\r\n").as_bytes(),
-                );
+                terminal
+                    .feed(format!("Veyl could not load Bash integration. {detail}\r\n").as_bytes());
             }
         }
     }

@@ -1,5 +1,25 @@
 # Verification status
 
+## Optional Bash line editing
+
+Review baseline: PR #26, commit `05e70a336b2235aa38a1117ce7976810c81a97db`. Fedora 45 / GNOME Wayland / VTE 0.84.1, owner desktop smoke tests on Nov 28, 2026 (local time); ble.sh `0.4.0-devel4+1529427`.
+
+| Check | Status and evidence |
+| --- | --- |
+| Automated validation | PASS: [Fedora 45 CI run 46224653240](https://github.com/tobiasGuta/veyl/actions/runs/46224653240) completed; 10 synthetic Bash fixture tests, 14 Rust tests, formatting, Clippy and debug build passed. 19 graphical tests were ignored. |
+| Syntax highlighting and prompt | PASS (desktop smoke): owner screenshots show colored commands, options, strings, variables and paths with the existing PS prompt. |
+| Autosuggestion display | PASS (desktop smoke): suggestion appeared; temporary gray foreground style verified visually. Keyboard acceptance PASS (owner report, Nov 28); persistence of every individual face not separately tested. |
+| Syntax color editor and preset colors | PASS (desktop smoke): owner screenshots show the settings page and changing runtime colors in fresh tabs. |
+| Preset name restoration | PASS (owner report): after fixing selection derived from RGB values, owner confirmed the original persistence issue was resolved. Reset and Discard PASS (owner report, Nov 28); exact per-color Custom sequences not separately evidenced. |
+| Duplicate exit message | PASS (desktop smoke): explicit suppression enabled; `false` produced only the external prompt's `[exit:1]` marker. |
+| Single-line clipboard insertion | PASS (visual only): owner screenshots show the complete harmless printf command without literal bracketed-paste markers. Repeated paste and multiline confirmation, cancellation and execution PASS (owner report, Nov 28). |
+| Split panes | PASS (visual only): screenshot at the final code revision shows highlighted input in two panes with the same palette and prompt. Independent execution and suggestion acceptance PASS (owner report, Nov 28). |
+| Code and security review | PARTIAL: reviewed the full PR diff, settings data flow, fixed local loader path, color validation, startup environment and unchanged VTE paste path. No merge-blocking injection flaw identified in the changed code; this is not an independent audit or a review of upstream ble.sh. |
+
+The feature is opt-in, does not install dependencies or edit .bashrc as part of shell integration, and does not modify the PTY/paste engine. The third-party loader is executable user-trusted code, not a sandbox. CI uses a synthetic loader, not actual ble.sh. Actual feature-off and suggestions-only behavior, user-managed ble.sh, non-Bash profiles, and all combinations on a real desktop are not fully qualified.
+
+A prior desktop test showed a literal bracketed-paste marker; it was not reproduced in subsequent single-line screenshots or in the owner-reported final repeat/multiline acceptance. Isolated D-Bus test sessions emitted portal/accessibility warnings; these are not evidence of a normal-session regression, but normal-session behavior is not fully verified. On Nov 28 the owner confirmed all five final interaction checks passed. The documentation-only revision f604071 also passed [Fedora CI run 46225162681](https://github.com/tobiasGuta/veyl/actions/runs/46225162681). PR #26 can proceed to merge after CI on the final documentation revision and review of the remaining limitations.
+
 ## Rendered appearance and settings-path hardening
 
 Fedora 45, GNOME Shell and Mutter 51.1, GTK 4.24.1, VTE 0.84.1. An isolated 1920×1080 GNOME Wayland compositor ran with Blur My Shell absent. Tab overflow, split pane geometry, and Settings appearance tests passed at 100%, 125%, and 150%. Wayland traces confirmed the requested fractional scale and a native blur region on each run.

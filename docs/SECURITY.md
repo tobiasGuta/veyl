@@ -14,6 +14,14 @@ Veyl is a user-level terminal emulator, **not a sandbox**. Commands executed in 
 - Settings must be user-scoped; avoid insecure world-writable shared state, backups containing credentials, or plaintext session recording.
 - In future SSH/workspace features, never embed private keys, tokens or passwords in repository files.
 
+## Optional Bash line editing trust boundary
+
+- Shell integration is off by default. Veyl sources the explicitly user-installed `$HOME/.local/share/blesh/ble.sh` only in managed interactive Bash startup, after the user's usual .bashrc. It does not download dependencies or grant extra privileges.
+- Treat ble.sh, its installation directory, and its own configuration like other executable dotfiles: use a trusted, reviewed revision and keep the installation under your control. Veyl does not authenticate or sandbox this dependency. A compromised local loader runs with the shell user's privileges.
+- Syntax palette values are normalized to eight RGB hex strings, passed as environment data, and checked again before applying fixed face names with quoted arguments. No palette string is evaluated as shell code. The transport variables are unset before sourcing .bashrc.
+- Existing user-managed ble.sh detected at startup is not restyled. Veyl's own history suggestions are supplied by the local line editor; Veyl adds no history collection, automatic execution of suggestions, or networking. Shell history and ble.sh configuration remain subject to the user's own settings.
+- The existing VTE paste implementation is unchanged. The synthetic loader tests do not establish real keyboard or clipboard compatibility.
+
 ## Session teardown
 
 - Window actions and terminal callbacks hold weak references to the session state. Tab and window close cancel pending launches and release terminal widgets through VTE's disposal path.

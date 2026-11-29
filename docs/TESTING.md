@@ -3,6 +3,7 @@
 ## Automated (required)
 
 ~~~bash
+python3 scripts/test-shell-integration.py
 cargo fmt -- --check
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
@@ -12,7 +13,7 @@ cargo build --locked
 Build prerequisites on Fedora 45:
 
 ~~~bash
-sudo dnf install rust cargo rustfmt clippy gcc pkgconf-pkg-config gtk4-devel vte291-gtk4-devel
+sudo dnf install python3 rust cargo rustfmt clippy gcc pkgconf-pkg-config gtk4-devel vte291-gtk4-devel
 ~~~
 
 The GitHub Actions CI builds/tests within a Fedora 45 container. UI integration tests **cannot** be replaced by headless compilation.
@@ -98,3 +99,17 @@ Update STATUS.md with date, host and commands. Use:
 - NOT RUN — no claimed verification
 
 If an environment is unavailable, leave the status as NOT RUN rather than implying completion.
+
+## Optional Bash line editing
+
+Use a reviewed user-local ble.sh install, a fresh test config and an isolated Bash home. Check missing dependency (clear warning and usable Bash), both switches off, highlighting only, suggestions only, both on, saved settings and Reset/Discard. Test valid and invalid commands, strings, options and paths, Tab completion, history, Ctrl+C, multiline paste, nested splits and ordinary command execution. Check both shell-default and Veyl smart prompts, Bash aliases/completion hooks and existing user-managed ble.sh. Verify no changes to .bashrc. Confirm non-Bash profiles are unaffected. Real ble.sh Wayland validation is required separately from unit tests.
+
+For syntax colors, verify each picker updates the illustrative preview, preset application, Save/Discard/Reset, reopening settings, and a fresh shell using the chosen RGB faces. Confirm gray suggestion background removal, a single nonzero exit marker with the smart exit segment, normal exit indication without that segment, and clipboard paste (single/multiline) without literal bracketed-paste escapes. Verify completion acceptance, resize and split panes. Owner screenshots establish baseline rendering only.
+
+For an external Bash prompt that reports command exit status, enable Hide ble.sh exit-status messages and verify a new pane displays only the existing prompt indicator after `false`. Disable the switch and verify ble.sh's message returns for that external prompt. Existing user-managed ble.sh remains untouched.
+
+Regression: apply each syntax preset, save, reopen Settings and confirm the dropdown names the saved palette; modify one picker and confirm Custom, then restore its exact original RGB and confirm the matching preset returns. Apply is disabled while Custom is selected. Verify Reset to defaults shows Veyl Default and Discard restores the saved selection on reopening. Merely choosing another named preset without applying it must not change the saved colors. Relaunch with the same settings and check the selection again.
+
+### Remaining desktop acceptance for PR #26
+
+Use a development instance and temporary settings. Execute a harmless, distinct echo command in each split; confirm output stays in the focused pane. Type the prefix of a command previously executed in that pane, verify the suggestion is present, accept it with Right Arrow at the end of input, and press Enter. Repeat in the other pane. Paste a single harmless command several times, then paste two harmless echo commands together. With Confirm multiline paste enabled, verify the confirmation is shown and Cancel leaves the input unchanged; repeat, choose Paste, verify there are no literal escape markers and use the indicated explicit run key (Ctrl+J if ble.sh displays MULTILINE). Verify both outputs. Check the palette selector after reopening settings and with a customized color, Reset, and Discard. The default switches should remain off for a fresh configuration. Record exact results in STATUS.md; do not infer the results from a screenshot of unexecuted input.
