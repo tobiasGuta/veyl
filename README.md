@@ -121,3 +121,5 @@ Veyl is licensed under the [MIT License](LICENSE).
 ### Syntax colors
 
 Settings → Syntax colors provides eight RGB color pickers, a sample preview, and five palettes inspired by Veyl, One Dark, Dracula, Nord, and Tokyo Night. Apply a preset, adjust individual colors, then Save. New Veyl-managed Bash sessions receive the colors. User-managed ble.sh is not restyled. The default suggestion is gray foreground with no background. The syntax error color also covers errors other than invalid commands.
+
+The syntax preset selector recognizes the current RGB values when Settings opens. Changing an individual color displays Custom unless all eight values match a built-in palette. Custom is not a loadable preset; select and apply a named preset to replace the colors.

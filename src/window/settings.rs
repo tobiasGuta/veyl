@@ -1,6 +1,8 @@
 use super::profiles;
 use super::{appearance_color, apply_terminal_appearance, shortcuts, themes};
-use crate::config::{syntax_preset, Config, CursorShape, SYNTAX_LABELS, SYNTAX_PRESETS};
+use crate::config::{
+    matching_syntax_preset, syntax_preset, Config, CursorShape, SYNTAX_LABELS, SYNTAX_PRESETS,
+};
 use gtk::accessible::Property;
 use gtk::prelude::*;
 use gtk::{glib, pango};
@@ -426,9 +428,27 @@ pub(super) fn build(
         "Syntax colors",
         Some("Customize Veyl-managed ble.sh colors for new Bash sessions."),
     );
-    let preset_names = SYNTAX_PRESETS.map(|(name, _)| name);
+    let mut preset_names = SYNTAX_PRESETS.map(|(name, _)| name).to_vec();
+    preset_names.push("Custom");
     let preset = gtk::DropDown::from_strings(&preset_names);
+    sync_syntax_preset(&form, &preset);
     let apply_preset = gtk::Button::with_label("Apply preset");
+    apply_preset.set_sensitive((preset.selected() as usize) < SYNTAX_PRESETS.len());
+    preset.connect_selected_notify(glib::clone!(
+        #[weak]
+        form,
+        #[weak]
+        apply_preset,
+        move |preset| {
+            // Custom describes the current RGB values, not a loadable preset.
+            if preset.selected() as usize == SYNTAX_PRESETS.len() {
+                if let Some(index) = matching_syntax_preset(&form.syntax_palette()) {
+                    preset.set_selected(index as u32);
+                }
+            }
+            apply_preset.set_sensitive((preset.selected() as usize) < SYNTAX_PRESETS.len());
+        }
+    ));
     let preset_controls = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     preset_controls.append(&preset);
     preset_controls.append(&apply_preset);
@@ -438,7 +458,13 @@ pub(super) fn build(
         form,
         #[weak]
         preset,
-        move |_| form.load_syntax_palette(&syntax_preset(preset.selected() as usize))
+        move |_| {
+            let index = preset.selected() as usize;
+            if index < SYNTAX_PRESETS.len() {
+                form.load_syntax_palette(&syntax_preset(index));
+                sync_syntax_preset(&form, &preset);
+            }
+        }
     ));
     for (label, button) in SYNTAX_LABELS.iter().zip(&form.syntax_colors) {
         append_row(&colors, label, button.upcast_ref());
@@ -463,7 +489,12 @@ pub(super) fn build(
                 form,
                 #[weak]
                 syntax_preview,
-                move |_, _| refresh_syntax_preview(&form, &syntax_preview)
+                #[weak]
+                preset,
+                move |_, _| {
+                    refresh_syntax_preview(&form, &syntax_preview);
+                    sync_syntax_preset(&form, &preset);
+                }
             ),
         );
     }
@@ -588,6 +619,11 @@ pub(super) fn build(
     surface.append(&footer);
 
     Workspace { surface, pages }
+}
+
+fn sync_syntax_preset(form: &Form, preset: &gtk::DropDown) {
+    let index = matching_syntax_preset(&form.syntax_palette()).unwrap_or(SYNTAX_PRESETS.len());
+    preset.set_selected(index as u32);
 }
 
 fn refresh_syntax_preview(form: &Form, preview: &gtk::Label) {

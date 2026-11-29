@@ -82,6 +82,16 @@ pub fn syntax_preset(index: usize) -> [String; 8] {
         .map(str::to_owned)
 }
 
+/// The saved RGB values are the source of truth; preset names are derived.
+pub fn matching_syntax_preset(palette: &[String; 8]) -> Option<usize> {
+    SYNTAX_PRESETS.iter().position(|(_, colors)| {
+        palette
+            .iter()
+            .zip(colors.iter().copied())
+            .all(|(actual, expected)| actual.eq_ignore_ascii_case(expected))
+    })
+}
+
 fn valid_syntax_color(color: &str) -> bool {
     color.len() == 7
         && color.starts_with('#')
@@ -464,7 +474,7 @@ pub(crate) fn write_settings(path: &Path, contents: &str, mode: u32) -> io::Resu
 
 #[cfg(test)]
 mod tests {
-    use super::{syntax_preset, Config, SYNTAX_PRESETS};
+    use super::{matching_syntax_preset, syntax_preset, Config, SYNTAX_PRESETS};
 
     struct TestDirectory(std::path::PathBuf);
 
@@ -577,6 +587,33 @@ mod tests {
         assert!(updated.contains("future_option = true"));
         let saved: Config = toml::from_str(&updated).unwrap();
         assert_eq!(saved.bash_syntax_colors, draft.bash_syntax_colors);
+    }
+
+    #[test]
+    fn syntax_preset_identity_follows_saved_colors() {
+        let original = Config::default();
+        for index in 0..SYNTAX_PRESETS.len() {
+            let palette = syntax_preset(index);
+            assert_eq!(matching_syntax_preset(&palette), Some(index));
+            let lower = palette.clone().map(|color| color.to_ascii_lowercase());
+            assert_eq!(matching_syntax_preset(&lower), Some(index));
+            let draft = Config {
+                bash_syntax_colors: palette,
+                ..original.clone()
+            };
+            let updated = draft
+                .update_document(&original, "", &Default::default())
+                .unwrap();
+            let saved: Config = toml::from_str(&updated).unwrap();
+            assert_eq!(matching_syntax_preset(&saved.bash_syntax_colors), Some(index));
+        }
+
+        let mut custom = syntax_preset(2);
+        custom[0] = "#123456".into();
+        assert_eq!(matching_syntax_preset(&custom), None);
+        custom[0] = SYNTAX_PRESETS[2].1[0].into();
+        assert_eq!(matching_syntax_preset(&custom), Some(2));
+        assert_eq!(matching_syntax_preset(&syntax_preset(0)), Some(0));
     }
 
     #[test]
