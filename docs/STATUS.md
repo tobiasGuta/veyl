@@ -1,8 +1,24 @@
 # Verification status
 
-## Optional Bash line editing (development branch)
+## Optional Bash line editing
 
-Implementation candidate: optional syntax highlighting and autosuggestions through a user-installed ble.sh loader. Both settings default off. No change to the normal PTY or automatic installation; the user-owned .bashrc is sourced but not modified. Owner screenshots confirm ble.sh 0.4.0-devel4+1529427 rendered colored commands, variables and paths with the existing PS prompt, and history suggestions appeared. A temporary gray suggestion face removed the white background. Palette editor and persistence, actual acceptance of suggestions, split behavior, clipboard escape regression, and duplicate exit marker suppression in the new build remain **NOT RUN**. Do not treat the new feature as validated until these checks pass. CI status is recorded on the pull request.
+Review baseline: PR #26, commit `05e70a336b2235aa38a1117ce7976810c81a97db`. Fedora 45 / GNOME Wayland / VTE 0.84.1, owner desktop smoke tests on Nov 28, 2026 (local time); ble.sh `0.4.0-devel4+1529427`.
+
+| Check | Status and evidence |
+| --- | --- |
+| Automated validation | PASS: [Fedora 45 CI run 46224653240](https://github.com/tobiasGuta/veyl/actions/runs/46224653240) completed; 10 synthetic Bash fixture tests, 14 Rust tests, formatting, Clippy and debug build passed. 19 graphical tests were ignored. |
+| Syntax highlighting and prompt | PASS (desktop smoke): owner screenshots show colored commands, options, strings, variables and paths with the existing PS prompt. |
+| Autosuggestion display | PASS (desktop smoke): suggestion appeared; temporary gray foreground style verified visually. Acceptance via keyboard and persistence of every face remain NOT RUN. |
+| Syntax color editor and preset colors | PASS (desktop smoke): owner screenshots show the settings page and changing runtime colors in fresh tabs. |
+| Preset name restoration | PASS (owner report): after fixing selection derived from RGB values, owner confirmed the original persistence issue was resolved. Exact Custom/Reset/Discard sequences were not separately evidenced. |
+| Duplicate exit message | PASS (desktop smoke): explicit suppression enabled; `false` produced only the external prompt's `[exit:1]` marker. |
+| Single-line clipboard insertion | PASS (visual only): owner screenshots show the complete harmless printf command without literal bracketed-paste markers. Execution and repeat/multiline behavior remain NOT RUN. |
+| Split panes | PASS (visual only): screenshot at the final code revision shows highlighted input in two panes with the same palette and prompt. Independent execution and accepting suggestions in both panes remain NOT RUN. |
+| Code and security review | PARTIAL: reviewed the full PR diff, settings data flow, fixed local loader path, color validation, startup environment and unchanged VTE paste path. No merge-blocking injection flaw identified in the changed code; this is not an independent audit or a review of upstream ble.sh. |
+
+The feature is opt-in, does not install dependencies or edit .bashrc as part of shell integration, and does not modify the PTY/paste engine. The third-party loader is executable user-trusted code, not a sandbox. CI uses a synthetic loader, not actual ble.sh. Actual feature-off and suggestions-only behavior, user-managed ble.sh, non-Bash profiles, and all combinations on a real desktop are not fully qualified.
+
+A prior desktop test showed a literal bracketed-paste marker; it was not reproduced in the later single-line screenshots. Repeat and multiline tests remain release gates. Isolated D-Bus test sessions emitted portal/accessibility warnings; these are not evidence of a normal-session regression, but normal-session behavior is not fully verified. Keep PR #26 unmerged pending final interaction tests.
 
 ## Rendered appearance and settings-path hardening
 
@@ -127,7 +143,3 @@ The GNOME capability check is sufficient for the tested Mutter 51.1 setup. Its p
 VTE 0.84.1 crashed during validation when explicitly unsetting a live PTY through the nullable setter. Veyl uses terminal widget disposal for normal teardown. Detached jobs and commands that ignore hangup can outlive their tab.
 
 The [bootstrap Fedora 45 CI run](https://github.com/tobiasGuta/veyl/actions/runs/43757202645) covered three configuration tests and a debug build. [GitHub issue #1](https://github.com/tobiasGuta/veyl/issues/1) tracks the remaining v0.1 release gates.
-
-Owner local validation at f516b43: formatting, 13 Rust tests (19 GUI tests ignored), Clippy and debug build passed; prior nine synthetic Bash tests passed. Owner screenshot showed duplicate exit notices with an external prompt (Veyl smart capture function absent). Explicit opt-in suppression added afterward; new switch requires desktop retest. Clipboard and real palette persistence remain outstanding.
-
-Owner desktop follow-up (Nov 28, 2026, Fedora GNOME Wayland): at 10c859b, colored input in newly opened Bash tabs varied with the chosen syntax palette; screenshot showed only the original `[exit:1]` after `false`. Single-line clipboard test screenshots showed intact input with no visible bracketed-paste escape characters; execution and repeated/multiline paste not independently verified. Owner reported the preset dropdown reverted to Veyl Default on reopening while the saved colors stayed correct. Preset identity is now derived from the actual palette, with a Custom state for unmatched RGB values. New regression tests added; desktop retest of selector, Reset/Discard, split behavior, and suggestion acceptance still required.

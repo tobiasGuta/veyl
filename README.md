@@ -78,7 +78,8 @@ Choose **Settings…** from the arrow beside **+** to open the Settings tab.
 - **Color schemes** shows ANSI swatches for built-in and valid custom palettes. The selected scheme applies to terminals that inherit the default. Profiles can override it in TOML.
 - **Profiles** creates, duplicates, renames, and edits launch profiles. Set the shell executable, starting directory, tab label, and color scheme, and choose which profile the **+** button opens.
 - **Shell prompt** provides presets and a multiline Bash prompt editor.
-- **Shell integration** optionally enables Bash syntax highlighting and autosuggestions through a separately installed [ble.sh](https://github.com/akinomyoga/ble.sh).
+- **Shell integration** optionally enables Bash syntax highlighting and autosuggestions through a separately installed [ble.sh](https://github.com/akinomyoga/ble.sh), with optional duplicate exit-message suppression.
+- **Syntax colors** provides five presets and eight customizable syntax colors for Veyl-managed Bash sessions.
 - **Keyboard shortcuts** edits the bindings for supported terminal actions.
 - **Interaction** controls the multiline clipboard preview. Veyl asks before pasting text that contains a line break by default when using its Paste action.
 
@@ -98,11 +99,17 @@ Expand **Smart Bash prompt**, choose the segments you want, and select **Insert 
 
 ### Optional Bash line editing
 
-Install a reviewed release of [ble.sh](https://github.com/akinomyoga/ble.sh) using its upstream installation instructions, with its loader at `~/.local/share/blesh/ble.sh`. Veyl does not download or install it. You do not need to add the loader to your .bashrc for Veyl-managed integration.
+Install a reviewed release or pinned revision of [ble.sh](https://github.com/akinomyoga/ble.sh) using its upstream installation instructions, with its loader at `~/.local/share/blesh/ble.sh`. Desktop smoke testing used the development build `0.4.0-devel4+1529427`; other versions may behave differently. Veyl does not download or install it. You do not need to add the loader to your .bashrc for Veyl-managed integration.
 
-Under Settings → Shell integration, enable Syntax highlighting and optionally Autosuggestions, then Save and open a new Bash tab or pane. Turn both switches off to stop Veyl from loading ble.sh in future panes. If your own .bashrc already loads ble.sh, Veyl does not reconfigure that instance. ble.sh provides its own line editing, completion, and color faces; per-token color controls are not part of this change.
+Under Settings → Shell integration, enable Syntax highlighting and optionally Autosuggestions, then Save and open a new Bash tab or pane. Turn both switches off to stop Veyl from loading ble.sh in future panes. If your own .bashrc already loads ble.sh, Veyl does not reconfigure that instance. ble.sh provides the interactive line editor, highlighting and completion. Enable **Hide ble.sh exit-status messages** only if your existing prompt already reports failed commands; the built-in Veyl smart exit segment automatically suppresses the duplicate. These switches are off by default.
 
-See [testing notes](docs/TESTING.md#optional-bash-line-editing) for the manual verification checklist.
+See [testing notes](docs/TESTING.md#optional-bash-line-editing) and [verification status](docs/STATUS.md#optional-bash-line-editing) for evidence and outstanding checks. As with `.bashrc`, the local ble.sh installation executes as your account; install only trusted code.
+
+### Syntax colors
+
+Settings → Syntax colors provides eight RGB color pickers, a sample preview, and five palettes inspired by Veyl, One Dark, Dracula, Nord, and Tokyo Night. Apply a preset, adjust individual colors, then Save. New Veyl-managed Bash sessions receive the colors. User-managed ble.sh is not restyled. The default suggestion is gray foreground with no background. The syntax error color also covers errors other than invalid commands.
+
+The syntax preset selector recognizes the current RGB values when Settings opens. Changing an individual color displays Custom unless all eight values match a built-in palette. Custom is not a loadable preset; select and apply a named preset to replace the colors.
 
 ## Configuration
 
@@ -117,9 +124,3 @@ The [configuration reference](docs/CONFIGURATION.md) covers TOML examples, profi
 Veyl is an independent Linux project, not affiliated with Microsoft. “Windows Terminal”, “Fluent”, “Acrylic”, and “Mica” refer to external design inspiration and platform features, not Microsoft code or bundled graphics. Do not import Microsoft branding, proprietary assets, or copyrighted screenshots into the app.
 
 Veyl is licensed under the [MIT License](LICENSE).
-
-### Syntax colors
-
-Settings → Syntax colors provides eight RGB color pickers, a sample preview, and five palettes inspired by Veyl, One Dark, Dracula, Nord, and Tokyo Night. Apply a preset, adjust individual colors, then Save. New Veyl-managed Bash sessions receive the colors. User-managed ble.sh is not restyled. The default suggestion is gray foreground with no background. The syntax error color also covers errors other than invalid commands.
-
-The syntax preset selector recognizes the current RGB values when Settings opens. Changing an individual color displays Custom unless all eight values match a built-in palette. Custom is not a loadable preset; select and apply a named preset to replace the colors.

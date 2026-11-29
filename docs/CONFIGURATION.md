@@ -63,11 +63,12 @@ If Veyl reports a permissions error, inspect the path and any symlink destinatio
 
 ## Optional Bash line editing
 
-Top-level keys (both default to false):
+Top-level feature switches (all default to false):
 
 ~~~toml
 bash_syntax_highlighting = false
 bash_autosuggestions = false
+bash_hide_exit_status = false
 ~~~
 
 Changes apply only to new Bash tabs and panes. These options load a separately user-installed ble.sh from the fixed user-local path ~/.local/share/blesh/ble.sh. They do not change the global Bash startup file. Existing ble.sh instances loaded by the user's .bashrc retain their own settings. Other shells are not affected. See the README for setup.
