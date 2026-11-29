@@ -605,7 +605,10 @@ mod tests {
                 .update_document(&original, "", &Default::default())
                 .unwrap();
             let saved: Config = toml::from_str(&updated).unwrap();
-            assert_eq!(matching_syntax_preset(&saved.bash_syntax_colors), Some(index));
+            assert_eq!(
+                matching_syntax_preset(&saved.bash_syntax_colors),
+                Some(index)
+            );
         }
 
         let mut custom = syntax_preset(2);
